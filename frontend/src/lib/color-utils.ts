@@ -1,8 +1,16 @@
-/**
- * Extracts the dominant color from an image URL.
- * Returns an HSL string or hex.
- */
-export async function getDominantColor(imageUrl: string): Promise<string> {
+export interface ExtractedColors {
+  primary: string;
+  secondary: string;
+  accent: string;
+}
+
+const DEFAULT_COLORS: ExtractedColors = {
+  primary: "330 85% 60%",   // Pink
+  secondary: "280 80% 55%",  // Purple
+  accent: "190 90% 50%"      // Cyan
+};
+
+export async function getDominantColor(imageUrl: string): Promise<ExtractedColors> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "Anonymous";
@@ -11,38 +19,36 @@ export async function getDominantColor(imageUrl: string): Promise<string> {
     img.onload = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      if (!ctx) return resolve("262.1 83.3% 57.8%"); // Default primary
+      if (!ctx) return resolve(DEFAULT_COLORS);
 
-      canvas.width = img.width;
-      canvas.height = img.height;
-      ctx.drawImage(img, 0, 0);
+      canvas.width = 50;
+      canvas.height = 50;
+      ctx.drawImage(img, 0, 0, 50, 50);
 
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const imageData = ctx.getImageData(0, 0, 50, 50).data;
       let r = 0, g = 0, b = 0;
 
-      // Sample pixels
-      for (let i = 0; i < imageData.length; i += 40) { // Step to speed up
+      for (let i = 0; i < imageData.length; i += 4) {
         r += imageData[i];
         g += imageData[i + 1];
         b += imageData[i + 2];
       }
 
-      const count = imageData.length / 40;
-      r = Math.floor(r / count);
-      g = Math.floor(g / count);
-      b = Math.floor(b / count);
+      const count = imageData.length / 4;
+      const [h, s, l] = rgbToHslValues(Math.floor(r / count), Math.floor(g / count), Math.floor(b / count));
+      
+      const primary = `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+      const secondary = `${Math.round((h + 0.1) % 1 * 360)} ${Math.round(Math.min(1, s * 1.1) * 100)}% ${Math.round(l * 0.9 * 100)}%`;
+      const accent = `${Math.round((h + 0.2) % 1 * 360)} ${Math.round(Math.min(1, s * 1.3) * 100)}% ${Math.round(l * 1.1 * 100)}%`;
 
-      // Convert to HSL for better CSS variables
-      resolve(rgbToHsl(r, g, b));
+      resolve({ primary, secondary, accent });
     };
 
-    img.onerror = () => {
-      resolve("262.1 83.3% 57.8%"); // Default
-    };
+    img.onerror = () => resolve(DEFAULT_COLORS);
   });
 }
 
-function rgbToHsl(r: number, g: number, b: number): string {
+function rgbToHslValues(r: number, g: number, b: number): [number, number, number] {
   r /= 255; g /= 255; b /= 255;
   const max = Math.max(r, g, b), min = Math.min(r, g, b);
   let h = 0, s, l = (max + min) / 2;
@@ -59,6 +65,5 @@ function rgbToHsl(r: number, g: number, b: number): string {
     }
     h /= 6;
   }
-
-  return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+  return [h, s, l];
 }

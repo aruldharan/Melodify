@@ -25,6 +25,7 @@ interface PlayerState {
   crossfadeDur: number;
   isMiniPlayer: boolean;
   reverbLevel: number; // 0 to 1
+  isSidebarOpen: boolean;
 }
 
 interface PlayerContextType extends PlayerState {
@@ -59,6 +60,7 @@ interface PlayerContextType extends PlayerState {
   toggleMiniPlayer: () => void;
   toggleLyrics: () => void;
   setReverbLevel: (level: number) => void;
+  setSidebarOpen: (open: boolean) => void;
   analyserNode: AnalyserNode | null;
 }
 
@@ -103,6 +105,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     crossfadeDur: JSON.parse(localStorage.getItem('melodify_crossfade_dur') || '3'),
     isMiniPlayer: false,
     reverbLevel: JSON.parse(localStorage.getItem('melodify_reverb_level') || '0'),
+    isSidebarOpen: false,
   });
 
   const [likedSongs, setLikedSongs] = useState<Set<string>>(new Set());
@@ -192,81 +195,94 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (AudioContextClass) {
       const gCtx = new AudioContextClass();
       const analyser = gCtx.createAnalyser();
-      analyser.fftSize = 256;
-      
-      const source = gCtx.createMediaElementSource(audio);
-      
-      // EQ setup
-      const frequencies = [60, 150, 400, 1000, 2400, 6000, 10000, 15000];
-      const initialGains = JSON.parse(localStorage.getItem('melodify_eq_gains') || '[0,0,0,0,0,0,0,0]');
-      
-      const filters = frequencies.map((freq, i) => {
-        const filter = gCtx.createBiquadFilter();
-        filter.type = 'peaking';
-        filter.frequency.value = freq;
-        filter.Q.value = 1;
-        filter.gain.value = initialGains[i] || 0;
-        return filter;
-      });
-      
-      eqNodesRef.current = filters;
-      setAnalyserNode(analyser);
+      let reverbGain: GainNode | null = null;
+      let dryGain: GainNode | null = null;
 
-      // Reverb setup
-      const reverbNode = gCtx.createConvolver();
-      const reverbGain = gCtx.createGain();
-      const dryGain = gCtx.createGain();
-      const initialReverbLevel = JSON.parse(localStorage.getItem('melodify_reverb_level') || '0');
-      
-      reverbGain.gain.value = initialReverbLevel;
-      dryGain.gain.value = 1 - initialReverbLevel;
+      try {
+        const source = gCtx.createMediaElementSource(audio);
+        
+        // EQ setup
+        const frequencies = [60, 150, 400, 1000, 2400, 6000, 10000, 15000];
+        const initialGains = JSON.parse(localStorage.getItem('melodify_eq_gains') || '[0,0,0,0,0,0,0,0]');
+        
+        const filters = frequencies.map((freq, i) => {
+          const filter = gCtx.createBiquadFilter();
+          filter.type = 'peaking';
+          filter.frequency.value = freq;
+          filter.Q.value = 1;
+          filter.gain.value = initialGains[i] || 0;
+          return filter;
+        });
+        
+        eqNodesRef.current = filters;
+        setAnalyserNode(analyser);
 
-      // Generate impulse response (Hall)
-      const length = gCtx.sampleRate * 2; // 2 seconds
-      const impulse = gCtx.createBuffer(2, length, gCtx.sampleRate);
-      for (let i = 0; i < 2; i++) {
-        const channel = impulse.getChannelData(i);
-        for (let j = 0; j < length; j++) {
-          channel[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / length, 3);
+        // Reverb setup
+        const reverbNode = gCtx.createConvolver();
+        reverbGain = gCtx.createGain();
+        dryGain = gCtx.createGain();
+        const initialReverbLevel = JSON.parse(localStorage.getItem('melodify_reverb_level') || '0');
+        
+        reverbGain.gain.value = initialReverbLevel;
+        dryGain.gain.value = 1 - initialReverbLevel;
+
+        const length = gCtx.sampleRate * 2;
+        const impulse = gCtx.createBuffer(2, length, gCtx.sampleRate);
+        for (let i = 0; i < 2; i++) {
+          const channel = impulse.getChannelData(i);
+          for (let j = 0; j < length; j++) {
+            channel[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / length, 3);
+          }
         }
+        reverbNode.buffer = impulse;
+
+        const panner = gCtx.createStereoPanner();
+        panner.pan.value = initialBalance;
+        pannerNodeRef.current = panner;
+
+        // Connections
+        let lastNode: AudioNode = source;
+        filters.forEach(filter => {
+          lastNode.connect(filter);
+          lastNode = filter;
+        });
+        lastNode.connect(analyser);
+        
+        analyser.connect(dryGain);
+        dryGain.connect(panner);
+        analyser.connect(reverbNode);
+        reverbNode.connect(reverbGain);
+        reverbGain.connect(panner);
+        panner.connect(gCtx.destination);
+        
+        (window as any)._reverbRef = { reverbGain, dryGain };
+        console.log("Audio chain connected successfully.");
+      } catch (err) {
+        console.error("Web Audio setup failed, using safe mode (direct play):", err);
       }
-      reverbNode.buffer = impulse;
-
-      // Panner setup
-      const panner = gCtx.createStereoPanner();
-      panner.pan.value = initialBalance;
-      pannerNodeRef.current = panner;
-
-      // Connect chain: 
-      // source -> filters -> analyser -> [split]
-      // [split] -> dryGain -> panner
-      // [split] -> reverbNode -> reverbGain -> panner
-      // panner -> destination
-      
-      let lastNode: AudioNode = source;
-      filters.forEach(filter => {
-        lastNode.connect(filter);
-        lastNode = filter;
-      });
-      lastNode.connect(analyser);
-      
-      analyser.connect(dryGain);
-      dryGain.connect(panner);
-      
-      analyser.connect(reverbNode);
-      reverbNode.connect(reverbGain);
-      reverbGain.connect(panner);
-      
-      panner.connect(gCtx.destination);
       
       // Store refs to wet/dry gains for real-time updates
       (window as any)._reverbRef = { reverbGain, dryGain };
 
       const resume = () => {
-        if (gCtx.state === 'suspended') gCtx.resume();
+        if (gCtx.state === 'suspended') {
+          console.log("Resuming AudioContext...");
+          gCtx.resume().then(() => {
+            console.log("AudioContext state:", gCtx.state);
+          }).catch(err => console.error("AudioContext resume failed:", err));
+        }
       };
-      window.addEventListener('click', resume, { once: true });
+
+      // Add more events to trigger resume
+      window.addEventListener('mousedown', resume, { once: true });
+      window.addEventListener('touchstart', resume, { once: true });
       window.addEventListener('keydown', resume, { once: true });
+      audio.addEventListener('canplay', resume, { once: true }); // Backup for mobile browsers
+
+      (window as any)._audioCtx = gCtx;
+      (window as any)._audioElement = audio;
+
+      console.log("Audio infrastructure initialized.");
     }
 
     const onTimeUpdate = () => {
@@ -281,12 +297,17 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     };
     const onWaiting = () => setState((prev) => ({ ...prev, isBuffering: true }));
     const onCanPlay = () => setState((prev) => ({ ...prev, isBuffering: false }));
+    const onError = (e: any) => {
+      console.error("Audio Load Error:", audio.error);
+      setState((prev) => ({ ...prev, isBuffering: false }));
+    };
 
     audio.addEventListener("timeupdate", onTimeUpdate);
     audio.addEventListener("durationchange", onDurationChange);
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("waiting", onWaiting);
     audio.addEventListener("canplay", onCanPlay);
+    audio.addEventListener("error", onError);
 
     return () => {
       audio.removeEventListener("timeupdate", onTimeUpdate);
@@ -294,6 +315,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       audio.removeEventListener("ended", onEnded);
       audio.removeEventListener("waiting", onWaiting);
       audio.removeEventListener("canplay", onCanPlay);
+      audio.removeEventListener("error", onError);
       audio.pause();
       audio.src = "";
     };
@@ -321,7 +343,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const handleEnded = () => {
       if (state.repeatMode === "one") {
         audio.currentTime = 0;
-        audio.play().catch(() => {});
+        audio.play().catch(err => console.error("Repeat playback error:", err));
         setState((prev) => ({ ...prev, isPlaying: true }));
       } else {
         // trigger next track
@@ -359,7 +381,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       // Set source and play
       audio.src = song.audioUrl;
       audio.currentTime = 0;
-      audio.play().catch(() => {});
+      audio.play().catch(err => console.error("PlaySong error:", err));
       
       addToRecentlyPlayed(song);
       setState((prev) => ({
@@ -382,7 +404,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       audio.pause();
       setState((prev) => ({ ...prev, isPlaying: false }));
     } else {
-      audio.play().catch(() => {});
+      audio.play().catch(err => console.error("TogglePlay error:", err));
       setState((prev) => ({ ...prev, isPlaying: true }));
     }
   }, [state.isPlaying, state.currentSong]);
@@ -402,7 +424,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       if (audio) {
         audio.src = nextSong.audioUrl;
         audio.currentTime = 0;
-        audio.play().catch(() => {});
+        audio.play().catch(err => console.error("NextTrack error:", err));
       }
       
       // Trigger side effects
@@ -439,7 +461,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       const prevSong = prev.queue[prevIdx];
       audio.src = prevSong.audioUrl;
       audio.currentTime = 0;
-      audio.play().catch(() => {});
+      audio.play().catch(err => console.error("PrevTrack error:", err));
       
       // Trigger side effects
       setTimeout(() => addToRecentlyPlayed(prevSong), 0);
@@ -793,9 +815,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!state.currentSong) return;
     
-    getDominantColor(state.currentSong.coverUrl).then(color => {
-      document.documentElement.style.setProperty('--primary', color);
-      // Also update a subtly lighter version for glow effects if needed
+    getDominantColor(state.currentSong.coverUrl).then(({ primary, secondary, accent }) => {
+      document.documentElement.style.setProperty('--primary', primary);
+      document.documentElement.style.setProperty('--secondary', secondary);
+      document.documentElement.style.setProperty('--accent', accent);
     });
   }, [state.currentSong]);
 
@@ -820,6 +843,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         likedSongs,
         setPlaybackSpeed,
         setSleepTimer,
+        setReverbLevel,
+        setSidebarOpen: (open: boolean) => setState(prev => ({ ...prev, isSidebarOpen: open })),
         toggleFullPlayer,
         customPlaylists,
         createPlaylist,
@@ -837,7 +862,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         setCrossfadeDur,
         toggleMiniPlayer,
         toggleLyrics,
-        setReverbLevel,
         analyserNode,
       }}
     >

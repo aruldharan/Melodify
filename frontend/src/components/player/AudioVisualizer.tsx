@@ -46,19 +46,27 @@ export default function AudioVisualizer({ isPlaying, variant = "bars", size = "m
       animRef.current = requestAnimationFrame(draw);
     };
 
+    const getThemeColors = () => {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        p: `hsl(${style.getPropertyValue('--primary').trim()})`,
+        s: `hsl(${style.getPropertyValue('--secondary').trim()})`,
+        a: `hsl(${style.getPropertyValue('--accent').trim()})`
+      };
+    };
+
     const drawBars = (ctx: CanvasRenderingContext2D, w: number, h: number, data: Uint8Array) => {
       const bars = barsRef.current;
       const barW = w / bars.length - 1.5;
+      const { p, s, a } = getThemeColors();
 
       for (let i = 0; i < bars.length; i++) {
         let target = 0;
         if (isPlaying) {
           if (analyserNode) {
-            // Map freq data to our 48 bars
             const idx = Math.floor((i / bars.length) * (data.length / 2));
             target = data[idx] / 255;
           } else {
-            // Fallback to sine if no analyser
             target = Math.sin(Date.now() * 0.003 + i * 0.4) * 0.3 + 0.5 + Math.random() * 0.2;
           }
           bars[i] += (target - bars[i]) * 0.2;
@@ -69,10 +77,9 @@ export default function AudioVisualizer({ isPlaying, variant = "bars", size = "m
         const barH = Math.max(2, bars[i] * h * 0.85);
         const x = i * (barW + 1.5);
         const gradient = ctx.createLinearGradient(x, h, x, h - barH);
-        gradient.addColorStop(0, "hsl(330, 85%, 60%)");
-        gradient.addColorStop(0.4, "hsl(300, 80%, 55%)");
-        gradient.addColorStop(0.8, "hsl(190, 90%, 50%)");
-        gradient.addColorStop(1, "hsl(160, 80%, 45%)");
+        gradient.addColorStop(0, p);
+        gradient.addColorStop(0.5, s);
+        gradient.addColorStop(1, a);
         ctx.fillStyle = gradient;
         ctx.beginPath();
         ctx.roundRect(x, h - barH, barW, barH, barW / 2);
@@ -83,6 +90,8 @@ export default function AudioVisualizer({ isPlaying, variant = "bars", size = "m
     const drawWave = (ctx: CanvasRenderingContext2D, w: number, h: number, data: Uint8Array) => {
       phaseRef.current += isPlaying ? 0.04 : 0.005;
       const intensity = analyserNode ? (data.reduce((a, b) => a + b, 0) / data.length / 255) : 1;
+      const colors = getThemeColors();
+      const themeList = [colors.p, colors.s, colors.a];
 
       for (let layer = 0; layer < 3; layer++) {
         ctx.beginPath();
@@ -97,8 +106,7 @@ export default function AudioVisualizer({ isPlaying, variant = "bars", size = "m
           else ctx.lineTo(x, y);
         }
 
-        const colors = ["hsl(330, 85%, 60%)", "hsl(280, 80%, 55%)", "hsl(190, 90%, 50%)"];
-        ctx.strokeStyle = colors[layer];
+        ctx.strokeStyle = themeList[layer];
         ctx.lineWidth = 2.5 - layer * 0.5;
         ctx.globalAlpha = alpha;
         ctx.stroke();
@@ -112,6 +120,7 @@ export default function AudioVisualizer({ isPlaying, variant = "bars", size = "m
       const radius = Math.min(w, h) / 2 - 8;
       const bars = barsRef.current;
       const count = bars.length;
+      const { p, s } = getThemeColors();
       phaseRef.current += isPlaying ? 0.01 : 0.002;
 
       for (let i = 0; i < count; i++) {
@@ -135,9 +144,8 @@ export default function AudioVisualizer({ isPlaying, variant = "bars", size = "m
         const x2 = cx + Math.cos(angle) * (radius + barLen);
         const y2 = cy + Math.sin(angle) * (radius + barLen);
 
-        const hue = 330 - (i / count) * 140;
-        ctx.strokeStyle = `hsl(${hue}, 85%, 60%)`;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = i % 2 === 0 ? p : s;
+        ctx.lineWidth = 2.5;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(x1, y1);
