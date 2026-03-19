@@ -1,0 +1,253 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+
+@layer base {
+  :root {
+    --background: 240 10% 6%;
+    --foreground: 0 0% 95%;
+
+    --card: 240 8% 10%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 240 8% 12%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 330 85% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 190 90% 50%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 240 6% 16%;
+    --muted-foreground: 240 5% 55%;
+
+    --accent: 35 95% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 6% 18%;
+    --input: 240 6% 18%;
+    --ring: 330 85% 60%;
+
+    --radius: 0.75rem;
+
+    --gradient-primary: linear-gradient(135deg, hsl(330, 85%, 60%), hsl(280, 80%, 55%));
+    --gradient-accent: linear-gradient(135deg, hsl(190, 90%, 50%), hsl(160, 80%, 45%));
+    --gradient-warm: linear-gradient(135deg, hsl(35, 95%, 55%), hsl(350, 85%, 55%));
+    --gradient-player: linear-gradient(180deg, hsl(240, 10%, 10%) 0%, hsl(240, 12%, 4%) 100%);
+    --gradient-card-hover: linear-gradient(135deg, hsl(240, 8%, 14%) 0%, hsl(240, 10%, 10%) 100%);
+
+    --shadow-glow-primary: 0 0 30px hsl(330, 85%, 60%, 0.3);
+    --shadow-glow-secondary: 0 0 30px hsl(190, 90%, 50%, 0.3);
+    --shadow-glow-accent: 0 0 30px hsl(35, 95%, 55%, 0.3);
+
+    --sidebar-background: 240 10% 8%;
+    --sidebar-foreground: 0 0% 85%;
+    --sidebar-primary: 330 85% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 6% 14%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 240 6% 14%;
+    --sidebar-ring: 330 85% 60%;
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  .light {
+    --background: 0 0% 98%;
+    --foreground: 240 10% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 10%;
+
+    --primary: 330 85% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 190 80% 42%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 240 5% 92%;
+    --muted-foreground: 240 5% 45%;
+
+    --accent: 35 95% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 5% 85%;
+    --input: 240 5% 85%;
+    --ring: 330 85% 50%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(330, 85%, 50%), hsl(280, 70%, 50%));
+    --gradient-accent: linear-gradient(135deg, hsl(190, 80%, 42%), hsl(160, 70%, 40%));
+    --gradient-warm: linear-gradient(135deg, hsl(35, 95%, 50%), hsl(350, 75%, 50%));
+    --gradient-player: linear-gradient(180deg, hsl(0, 0%, 100%) 0%, hsl(240, 5%, 96%) 100%);
+    --gradient-card-hover: linear-gradient(135deg, hsl(0, 0%, 97%) 0%, hsl(0, 0%, 94%) 100%);
+
+    --shadow-glow-primary: 0 0 30px hsl(330, 85%, 50%, 0.2);
+    --shadow-glow-secondary: 0 0 30px hsl(190, 80%, 42%, 0.2);
+    --shadow-glow-accent: 0 0 30px hsl(35, 95%, 50%, 0.2);
+
+    --sidebar-background: 0 0% 97%;
+    --sidebar-foreground: 240 5% 35%;
+    --sidebar-primary: 330 85% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 5% 93%;
+    --sidebar-accent-foreground: 240 10% 10%;
+    --sidebar-border: 240 5% 88%;
+    --sidebar-ring: 330 85% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer utilities {
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+  .gradient-accent {
+    background: var(--gradient-accent);
+  }
+  .gradient-warm {
+    background: var(--gradient-warm);
+  }
+  .gradient-player {
+    background: var(--gradient-player);
+  }
+  .gradient-card-hover {
+    background: var(--gradient-card-hover);
+  }
+  .glow-primary {
+    box-shadow: var(--shadow-glow-primary);
+  }
+  .glow-secondary {
+    box-shadow: var(--shadow-glow-secondary);
+  }
+  .glow-accent {
+    box-shadow: var(--shadow-glow-accent);
+  }
+  .text-gradient-primary {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .text-gradient-accent {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Mask gradient for lyrics scroll */
+  .mask-gradient {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 12%,
+      black 88%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 12%,
+      black 88%,
+      transparent 100%
+    );
+  }
+
+  .mask-gradient-v {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 15%,
+      black 85%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 15%,
+      black 85%,
+      transparent 100%
+    );
+  }
+
+  .scrollbar-hidden {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Premium glass effect */
+  .glass {
+    background: hsl(var(--card) / 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid hsl(var(--border) / 0.3);
+  }
+
+  /* Vinyl shine effect */
+  .vinyl-shine {
+    background: conic-gradient(
+      from 0deg,
+      transparent 0%,
+      hsl(var(--foreground) / 0.05) 10%,
+      transparent 20%,
+      hsl(var(--foreground) / 0.03) 30%,
+      transparent 40%,
+      hsl(var(--foreground) / 0.04) 50%,
+      transparent 60%,
+      hsl(var(--foreground) / 0.02) 70%,
+      transparent 80%,
+      hsl(var(--foreground) / 0.03) 90%,
+      transparent 100%
+    );
+  }
+
+  /* Premium text shimmer */
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  .text-shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--foreground)) 0%,
+      hsl(var(--primary)) 25%,
+      hsl(var(--secondary)) 50%,
+      hsl(var(--primary)) 75%,
+      hsl(var(--foreground)) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+  }
+}

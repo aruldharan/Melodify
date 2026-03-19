@@ -1,0 +1,265 @@
+export interface LyricLine {
+  time: number; // seconds
+  text: string;
+}
+
+export const songLyrics: Record<string, LyricLine[]> = {
+  // English songs
+  s1: [
+    { time: 0, text: "♪ Synthesizer intro ♪" },
+    { time: 12, text: "Walking through the neon skyline" },
+    { time: 18, text: "Colors painting on the night" },
+    { time: 24, text: "Every pixel feels alive now" },
+    { time: 30, text: "Digital dreams ignite" },
+    { time: 38, text: "Lost in the electric haze" },
+    { time: 44, text: "Running through a laser maze" },
+    { time: 52, text: "Neon skyline, neon skyline" },
+    { time: 60, text: "Take me higher, take me far" },
+    { time: 68, text: "Beyond the city lights" },
+    { time: 76, text: "We are the stars tonight" },
+    { time: 84, text: "♪ Synth solo ♪" },
+    { time: 100, text: "Floating on the digital waves" },
+    { time: 108, text: "Nothing else can make me stay" },
+    { time: 116, text: "Neon skyline fading away" },
+    { time: 124, text: "♪ Outro ♪" },
+  ],
+  s7: [
+    { time: 0, text: "♪ Smooth intro ♪" },
+    { time: 10, text: "You got that golden touch" },
+    { time: 18, text: "Everything you do is much" },
+    { time: 24, text: "More than words could ever say" },
+    { time: 32, text: "You light up my darkest day" },
+    { time: 40, text: "Golden touch, golden glow" },
+    { time: 48, text: "Baby let the feeling flow" },
+    { time: 56, text: "Don't hold back, just let it shine" },
+    { time: 64, text: "Your love is so divine" },
+    { time: 72, text: "♪ Bridge ♪" },
+    { time: 84, text: "Every moment spent with you" },
+    { time: 92, text: "Feels like heaven breaking through" },
+    { time: 100, text: "Golden touch... golden touch..." },
+    { time: 110, text: "♪ Fadeout ♪" },
+  ],
+  s13: [
+    { time: 0, text: "♪ Pop intro ♪" },
+    { time: 8, text: "Under the starlight" },
+    { time: 14, text: "We dance the whole night" },
+    { time: 20, text: "Moving to the rhythm of the stars" },
+    { time: 28, text: "Nothing's gonna stop us now" },
+    { time: 36, text: "Starlight dance, starlight glow" },
+    { time: 44, text: "Let the music take control" },
+    { time: 52, text: "Every beat drops like a dream" },
+    { time: 60, text: "We're brighter than we seem" },
+    { time: 68, text: "Starlight... starlight..." },
+    { time: 78, text: "Dance until the morning comes" },
+    { time: 86, text: "We are starlight, we are one" },
+    { time: 96, text: "♪ Outro ♪" },
+  ],
+
+  // Tamil songs - Kaavaalaa
+  s19: [
+    { time: 0, text: "♪ Intro beat ♪" },
+    { time: 10, text: "Kaavaalaa kaavaalaa" },
+    { time: 16, text: "Kadhal vandhu seiyum maayam" },
+    { time: 22, text: "Kaavaalaa kaavaalaa" },
+    { time: 28, text: "Nee varuvai endru naan kaathiruppen" },
+    { time: 36, text: "En kangal un kangalai paarthaal" },
+    { time: 44, text: "Kaadhal vanthu seiyum maayam" },
+    { time: 52, text: "Nee sirithal podhum enakku" },
+    { time: 60, text: "Kaavaalaa kaavaalaa" },
+    { time: 68, text: "Un perai sollum nenjam" },
+    { time: 76, text: "Thudikkum thudikkum ennai" },
+    { time: 84, text: "Kaavaalaa kaavaalaa" },
+    { time: 92, text: "♪ Dance break ♪" },
+    { time: 108, text: "Kaavaalaa... kaavaalaa..." },
+    { time: 118, text: "♪ Outro ♪" },
+  ],
+
+  // Hukum
+  s20: [
+    { time: 0, text: "♪ Mass intro ♪" },
+    { time: 8, text: "Hukum hukum" },
+    { time: 14, text: "Thalaivar vandhaaru" },
+    { time: 20, text: "Yaaru thaduppen" },
+    { time: 26, text: "Singham vandhaaru paarum" },
+    { time: 34, text: "Hukum hukum" },
+    { time: 40, text: "Adhai seiyya sollu" },
+    { time: 46, text: "Idhai seiyya sollu" },
+    { time: 52, text: "Ellaam avan hukum thaan" },
+    { time: 60, text: "Style-aa vandhaan" },
+    { time: 68, text: "Mass-aa vandhaan" },
+    { time: 76, text: "Hukum... hukum..." },
+    { time: 86, text: "♪ Outro ♪" },
+  ],
+
+  // Ponni Nadhi
+  s22: [
+    { time: 0, text: "♪ Classical intro ♪" },
+    { time: 15, text: "Ponni nadhi... ponni nadhi..." },
+    { time: 25, text: "Aalapparai thaandi odi varum" },
+    { time: 35, text: "Chola naattin veedhigalil" },
+    { time: 45, text: "Ponni nadhi paayum paayum" },
+    { time: 55, text: "Kaaveri amma un azhagil" },
+    { time: 65, text: "Naan mayangi nindren" },
+    { time: 75, text: "Ponni nadhi ponni nadhi" },
+    { time: 85, text: "Thennagathin perumaiyo" },
+    { time: 95, text: "Chozha kulam vazhga vazhga" },
+    { time: 108, text: "Ponni nadhi..." },
+    { time: 120, text: "♪ Classical interlude ♪" },
+    { time: 140, text: "Ponni nadhi... ponni nadhi..." },
+    { time: 155, text: "♪ Outro ♪" },
+  ],
+
+  // Chola Chola
+  s23: [
+    { time: 0, text: "♪ Drums intro ♪" },
+    { time: 8, text: "Chola Chola Chola Chola" },
+    { time: 14, text: "Ponniyin Selvan vandhaan" },
+    { time: 22, text: "Chola nila thaan uyarndhaan" },
+    { time: 30, text: "Veera thamizhargal naangal" },
+    { time: 38, text: "Chola Chola Chola Chola" },
+    { time: 46, text: "Mannavan uyir thamizhil" },
+    { time: 54, text: "Padai eduthaan porukki" },
+    { time: 62, text: "Chola Chola Chola Chola" },
+    { time: 72, text: "♪ Outro ♪" },
+  ],
+
+  // Vaathi Coming
+  s25: [
+    { time: 0, text: "♪ Beat drops ♪" },
+    { time: 6, text: "Vaathi coming!" },
+    { time: 10, text: "Vaathi coming vaathi coming" },
+    { time: 16, text: "Master-u vandhaaru paarum" },
+    { time: 22, text: "Class-u eduthaaru style-la" },
+    { time: 28, text: "Vaathi coming vaathi coming" },
+    { time: 36, text: "Oru teacher-u vandhaan" },
+    { time: 42, text: "Students-ah set aakkinaan" },
+    { time: 48, text: "Mass-aa irundhaaru thaan" },
+    { time: 56, text: "Vaathi coming!" },
+    { time: 62, text: "Step-pu podungada" },
+    { time: 68, text: "Aatam podungada" },
+    { time: 76, text: "Vaathi coming vaathi coming" },
+    { time: 84, text: "♪ Dance break ♪" },
+    { time: 100, text: "Vaathi coming..." },
+    { time: 110, text: "♪ Outro ♪" },
+  ],
+
+  // Kutti Story
+  s26: [
+    { time: 0, text: "♪ Intro ♪" },
+    { time: 8, text: "Oru kutti story solla porene" },
+    { time: 16, text: "Kelungada kelungada" },
+    { time: 24, text: "Life-la success varum" },
+    { time: 30, text: "Adhukku hard work venum" },
+    { time: 38, text: "Oru kutti story" },
+    { time: 44, text: "Nambikkai venum da" },
+    { time: 52, text: "Thimiru venum da" },
+    { time: 58, text: "Life-la easy-aa settle aagum" },
+    { time: 66, text: "Kutti story kutti story" },
+    { time: 76, text: "♪ Outro ♪" },
+  ],
+
+  // Pathala Pathala
+  s28: [
+    { time: 0, text: "♪ Mass intro ♪" },
+    { time: 8, text: "Pathala pathala" },
+    { time: 14, text: "Panam thaan ellaam" },
+    { time: 20, text: "Rich-u poor-u gap paarum" },
+    { time: 28, text: "Pathala pathala" },
+    { time: 34, text: "System maathanum" },
+    { time: 40, text: "Uyir vaazha venum" },
+    { time: 48, text: "Pathala pathala" },
+    { time: 54, text: "Kaasu kaasu kaasu thaan" },
+    { time: 62, text: "Ellaam kaasu thaan da" },
+    { time: 70, text: "Pathala pathala" },
+    { time: 78, text: "Yaarum solla maattaanga" },
+    { time: 86, text: "Naanga solrom kelunga" },
+    { time: 94, text: "Pathala... pathala..." },
+    { time: 104, text: "♪ Outro ♪" },
+  ],
+
+  // Adiye - Sid Sriram
+  s31: [
+    { time: 0, text: "♪ Melodious intro ♪" },
+    { time: 12, text: "Adiye... adiye..." },
+    { time: 22, text: "Un kangal enna paarkum" },
+    { time: 32, text: "En nenjam thudithu thudithu" },
+    { time: 42, text: "Adiye un azhagil" },
+    { time: 52, text: "Naan mayangi nindren" },
+    { time: 62, text: "Kaadhal enbadhu un peyar thaan" },
+    { time: 72, text: "Adiye... adiye..." },
+    { time: 82, text: "Uyirae en uyirae" },
+    { time: 92, text: "Un kooda vazhanum" },
+    { time: 102, text: "Adiye..." },
+    { time: 115, text: "♪ Outro ♪" },
+  ],
+
+  // Maruvaarthai
+  s32: [
+    { time: 0, text: "♪ Guitar intro ♪" },
+    { time: 15, text: "Maruvaarthai pesaadhey" },
+    { time: 25, text: "Manadhil en meedhu oru" },
+    { time: 35, text: "Paasam illai endru solladhey" },
+    { time: 48, text: "Maruvaarthai pesaadhey" },
+    { time: 58, text: "Un kangal ennaip paarkum" },
+    { time: 68, text: "Podhu en nenjam thudikkudhe" },
+    { time: 80, text: "Kaadhal ennum kanavil" },
+    { time: 90, text: "Naan thazhuvinen un ninaivai" },
+    { time: 102, text: "Maruvaarthai pesaadhey..." },
+    { time: 118, text: "Uyirae... en uyirae..." },
+    { time: 135, text: "Maruvaarthai pesaadhey..." },
+    { time: 150, text: "♪ Outro ♪" },
+  ],
+
+  // En Kadhal Solla
+  s33: [
+    { time: 0, text: "♪ Melodious intro ♪" },
+    { time: 15, text: "En kadhal solla..." },
+    { time: 25, text: "Vandha naal mudhal un kannil" },
+    { time: 35, text: "Vizhundhen naan ariyaamal" },
+    { time: 48, text: "En kadhal solla solla" },
+    { time: 58, text: "Vaarthaigal podhaadhey" },
+    { time: 68, text: "Un meedhu kaadhal" },
+    { time: 78, text: "Enakkul perugum" },
+    { time: 90, text: "En kadhal solla..." },
+    { time: 105, text: "Nee illaamal naan illai" },
+    { time: 118, text: "En kadhal solla..." },
+    { time: 135, text: "♪ Outro ♪" },
+  ],
+
+  // Thalli Pogathey
+  s34: [
+    { time: 0, text: "♪ Soft intro ♪" },
+    { time: 12, text: "Thalli pogathey..." },
+    { time: 22, text: "En nenjin oram vandhu" },
+    { time: 32, text: "Thalli pogathey" },
+    { time: 42, text: "Un paarvaiyil oru vaarthai" },
+    { time: 52, text: "Solla ninaiththen" },
+    { time: 62, text: "Thalli pogathey en kanney" },
+    { time: 72, text: "Un kooda varuven" },
+    { time: 82, text: "Thalli pogathey..." },
+    { time: 95, text: "♪ Outro ♪" },
+  ],
+};
+
+// Default lyrics for songs without specific lyrics
+export const defaultLyrics: LyricLine[] = [
+  { time: 0, text: "♪ Instrumental intro ♪" },
+  { time: 15, text: "Walking through the neon lights" },
+  { time: 22, text: "Colors dancing in my eyes" },
+  { time: 30, text: "Every sound a new delight" },
+  { time: 38, text: "Music takes me to the skies" },
+  { time: 45, text: "Feel the rhythm, feel the beat" },
+  { time: 52, text: "Moving to the melody" },
+  { time: 60, text: "Every moment feels complete" },
+  { time: 68, text: "Lost in perfect harmony" },
+  { time: 75, text: "♪ Bridge ♪" },
+  { time: 90, text: "Turn it up and let it play" },
+  { time: 98, text: "Let the music guide the way" },
+  { time: 106, text: "Nothing else can make me stay" },
+  { time: 114, text: "In this world of yesterday" },
+  { time: 122, text: "♪ Outro ♪" },
+];
+
+export function getLyricsForSong(songId: string): LyricLine[] {
+  return songLyrics[songId] || defaultLyrics;
+}
