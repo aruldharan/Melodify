@@ -26,10 +26,10 @@ type ViewMode = "artwork" | "lyrics" | "visualizer" | "queue";
 export default function FullPlayer() {
   const {
     currentSong, isPlaying, currentTime, duration, volume, isMuted,
-    isShuffled, repeatMode, playbackSpeed, sleepTimer, isBuffering, queue,
+    isShuffled, repeatMode, playbackSpeed, sleepTimer, isBuffering, queue, reverbLevel,
     togglePlay, nextTrack, prevTrack, seek, setVolume,
     toggleMute, toggleShuffle, cycleRepeat, toggleLike,
-    likedSongs, setPlaybackSpeed, setSleepTimer, toggleFullPlayer, playSong,
+    likedSongs, setPlaybackSpeed, setSleepTimer, setReverbLevel, toggleFullPlayer, playSong,
   } = usePlayer();
 
   const [viewMode, setViewMode] = useState<ViewMode>("artwork");
@@ -416,6 +416,17 @@ export default function FullPlayer() {
                     </button>
                   ))}
                 </div>
+              </div>
+              <div className="w-px h-6 bg-border/30" />
+              <div className="flex items-center gap-3 flex-1 min-w-[140px]">
+                <Sparkles size={12} className="text-muted-foreground shrink-0" />
+                <Slider
+                  value={[reverbLevel * 100]}
+                  max={100}
+                  step={1}
+                  onValueChange={([v]) => setReverbLevel(v / 100)}
+                  className="flex-1"
+                />
               </div>
             </div>
           </motion.div>

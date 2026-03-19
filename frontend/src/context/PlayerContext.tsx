@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useRef, useEff
 import { Song, songs as allSongs } from "@/data/mockData";
 import { useAuth } from "./AuthContext";
 import { apiFetch } from "../lib/api";
+import { getDominantColor } from "../lib/color-utils";
 
 interface PlayerState {
   currentSong: Song | null;
@@ -23,6 +24,7 @@ interface PlayerState {
   stereoBalance: number;
   crossfadeDur: number;
   isMiniPlayer: boolean;
+  reverbLevel: number; // 0 to 1
 }
 
 interface PlayerContextType extends PlayerState {
@@ -56,6 +58,7 @@ interface PlayerContextType extends PlayerState {
   setCrossfadeDur: (duration: number) => void;
   toggleMiniPlayer: () => void;
   toggleLyrics: () => void;
+  setReverbLevel: (level: number) => void;
   analyserNode: AnalyserNode | null;
 }
 
@@ -99,6 +102,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     stereoBalance: JSON.parse(localStorage.getItem('melodify_stereo_balance') || '0'),
     crossfadeDur: JSON.parse(localStorage.getItem('melodify_crossfade_dur') || '3'),
     isMiniPlayer: false,
+    reverbLevel: JSON.parse(localStorage.getItem('melodify_reverb_level') || '0'),
   });
 
   const [likedSongs, setLikedSongs] = useState<Set<string>>(new Set());
@@ -208,23 +212,55 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       eqNodesRef.current = filters;
       setAnalyserNode(analyser);
 
+      // Reverb setup
+      const reverbNode = gCtx.createConvolver();
+      const reverbGain = gCtx.createGain();
+      const dryGain = gCtx.createGain();
+      const initialReverbLevel = JSON.parse(localStorage.getItem('melodify_reverb_level') || '0');
+      
+      reverbGain.gain.value = initialReverbLevel;
+      dryGain.gain.value = 1 - initialReverbLevel;
+
+      // Generate impulse response (Hall)
+      const length = gCtx.sampleRate * 2; // 2 seconds
+      const impulse = gCtx.createBuffer(2, length, gCtx.sampleRate);
+      for (let i = 0; i < 2; i++) {
+        const channel = impulse.getChannelData(i);
+        for (let j = 0; j < length; j++) {
+          channel[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / length, 3);
+        }
+      }
+      reverbNode.buffer = impulse;
+
       // Panner setup
       const panner = gCtx.createStereoPanner();
       panner.pan.value = initialBalance;
       pannerNodeRef.current = panner;
 
-      // Connect chain: source -> filters -> analyser -> panner -> destination
+      // Connect chain: 
+      // source -> filters -> analyser -> [split]
+      // [split] -> dryGain -> panner
+      // [split] -> reverbNode -> reverbGain -> panner
+      // panner -> destination
+      
       let lastNode: AudioNode = source;
       filters.forEach(filter => {
         lastNode.connect(filter);
         lastNode = filter;
       });
-      
       lastNode.connect(analyser);
-      analyser.connect(panner);
+      
+      analyser.connect(dryGain);
+      dryGain.connect(panner);
+      
+      analyser.connect(reverbNode);
+      reverbNode.connect(reverbGain);
+      reverbGain.connect(panner);
+      
       panner.connect(gCtx.destination);
       
-      setAnalyserNode(analyser);
+      // Store refs to wet/dry gains for real-time updates
+      (window as any)._reverbRef = { reverbGain, dryGain };
 
       const resume = () => {
         if (gCtx.state === 'suspended') gCtx.resume();
@@ -680,6 +716,18 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, isMiniPlayer: !prev.isMiniPlayer }));
   }, []);
 
+  const setReverbLevel = useCallback((level: number) => {
+    setState((prev) => {
+      localStorage.setItem('melodify_reverb_level', JSON.stringify(level));
+      const refs = (window as any)._reverbRef;
+      if (refs) {
+        refs.reverbGain.gain.setTargetAtTime(level, 0, 0.1);
+        refs.dryGain.gain.setTargetAtTime(1 - level, 0, 0.1);
+      }
+      return { ...prev, reverbLevel: level };
+    });
+  }, []);
+
   // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -740,6 +788,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     navigator.mediaSession.setActionHandler("previoustrack", prevTrack);
     navigator.mediaSession.setActionHandler("nexttrack", nextTrack);
   }, [state.currentSong, togglePlay, prevTrack, nextTrack]);
+  
+  // Dynamic Theme Update
+  useEffect(() => {
+    if (!state.currentSong) return;
+    
+    getDominantColor(state.currentSong.coverUrl).then(color => {
+      document.documentElement.style.setProperty('--primary', color);
+      // Also update a subtly lighter version for glow effects if needed
+    });
+  }, [state.currentSong]);
 
   const toggleLyrics = useCallback(() => {
     setState((prev) => ({ ...prev, isLyricsOpen: !prev.isLyricsOpen }));
@@ -779,6 +837,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         setCrossfadeDur,
         toggleMiniPlayer,
         toggleLyrics,
+        setReverbLevel,
         analyserNode,
       }}
     >
